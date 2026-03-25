@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Sinh Học 12 - Trắc Nghiệm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bio: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    },
+                    animation: {
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'pop': 'pop 0.3s ease-out'
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.95)' },
+                            '50%': { transform: 'scale(1.02)' },
+                            '100%': { transform: 'scale(1)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#dcfce7 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(22, 163, 74, 0.1);
+        }
+        /* Confetti styles */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f2d74e;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-gray-800 relative overflow-x-hidden">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="glass-panel rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center animate-fade-in relative z-10">
+        <div class="w-24 h-24 bg-bio-100 rounded-full flex items-center justify-center mx-auto mb-6 text-bio-600 text-5xl shadow-inner">
+            <i class="fas fa-leaf"></i>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-bio-900 mb-4">Ôn Tập Sinh Học 12</h1>
+        <p class="text-gray-600 mb-8 text-lg">Hệ thống 50 câu trắc nghiệm giữa kì 2. <br>Bạn phải chọn đúng đáp án mới được qua câu tiếp theo!</p>
+        <button onclick="startGame()" class="bg-bio-500 hover:bg-bio-600 text-white font-bold py-4 px-10 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg shadow-bio-500/30">
+            Bắt Đầu Làm Bài <i class="fas fa-play ml-2"></i>
+        </button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="hidden glass-panel rounded-3xl p-6 md:p-10 max-w-4xl w-full relative z-10">
+        
+        <!-- Header / Progress -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="text-bio-700 font-semibold text-lg bg-bio-100 px-4 py-2 rounded-full">
+                <i class="fas fa-question-circle mr-2"></i> Câu <span id="current-q-num">1</span> / 50
+            </div>
+            <div class="text-gray-500 font-medium">
+                <i class="fas fa-check-circle text-bio-500 mr-1"></i> <span id="correct-count">0</span> đã đúng
+            </div>
+        </div>
+        
+        <!-- Progress Bar -->
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+            <div id="progress-bar" class="bg-bio-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Question Area -->
+        <div id="question-container" class="animate-fade-in">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                Nội dung câu hỏi sẽ hiển thị ở đây
+            </h2>
+            
+            <!-- Image Area (Hidden by default) -->
+            <div id="image-container" class="hidden mb-6 flex justify-center">
+                <img id="question-image" src="" alt="Hình minh họa" class="max-w-full h-auto max-h-80 rounded-xl shadow-md border-2 border-bio-100">
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Buttons will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="hidden glass-panel rounded-3xl p-8 md:p-12 max-w-2xl w-full text-center relative z-10">
+        <div class="w-32 h-32 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6 text-yellow-500 text-6xl shadow-inner">
+            <i class="fas fa-trophy"></i>
+        </div>
+        <h1 class="text-4xl font-bold text-bio-900 mb-4">Tuyệt Vời!</h1>
+        <p class="text-gray-600 mb-8 text-xl">Bạn đã hoàn thành xuất sắc 50 câu hỏi ôn tập Sinh Học.</p>
+        <button onclick="location.reload()" class="bg-bio-500 hover:bg-bio-600 text-white font-bold py-4 px-10 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg shadow-bio-500/30">
+            <i class="fas fa-redo mr-2"></i> Ôn Tập Lại
+        </button>
+    </div>
+
+    <script>
+        // --- DATA SOUCE: 50 QUESTIONS ---
+        // LƯU Ý CHO NGƯỜI DÙNG: Tại các câu có thuộc tính "image", bạn hãy thay thế đường link "https://placehold.co/..." 
+        // bằng đường dẫn tới file ảnh thật của bạn (ví dụ: "img/cau11.jpg" hoặc URL ảnh online).
+        const masterQuestions = [
+            { id: 1, text: "Ở động vật, giao phối gần là hiện tượng giao phối giữa các cá thể", options: ["có kiểu hình giống nhau.", "có kiểu gene giống nhau.", "có cùng quan hệ huyết thống.", "có khu vực sống gần nhau."], correctAnswer: "có cùng quan hệ huyết thống." },
+            { id: 2, text: "Ở một loài thực vật gene A quy định hoa đỏ là trội hoàn toàn so với gene a quy định tính trạng hoa trắng. Một quần thể thực vật có 200 cây có kiểu gene AA, 200 cây có kiểu gene Aa, 100 cây có kiểu gene aa. Khi quần thể này đạt trạng thái cân bằng sẽ có tỉ lệ kiểu hình là", options: ["80% hoa đỏ: 20% hoa trắng.", "84% hoa đỏ: 16 % hoa trắng.", "60% hoa đỏ: 40% hoa trắng.", "96% hoa đỏ: 4% hoa trắng."], correctAnswer: "84% hoa đỏ: 16 % hoa trắng." },
+            { id: 3, text: "Một quần thể có 36%AA: 48%Aa : 16%aa. Cấu trúc di truyền của quần thể này sau 3 thế hệ tự phối liên tiếp là", options: ["57%AA : 16%Aa : 27%aa.", "57%AA : 6%Aa : 37%aa.", "57%AA : 36%Aa : 7%aa.", "57%AA : 26%Aa : 17%aa."], correctAnswer: "57%AA : 6%Aa : 37%aa." },
+            { id: 4, text: "Quần thể nào sau đây đạt trạng thái cân bằng di truyền?", options: ["0,36 AA+ 0,39 Aa + 0,25 aa.", "100% AA.", "0,49 AA + 0,35 Aa + 0,16 aa.", "0,09 AA + 0,18 Aa + 0,81 aa"], correctAnswer: "100% AA." },
+            { id: 5, text: "Cho quần thể thực vật có tỉ lệ kiểu gene là: 0,3AA + 0,6Aa + 0,1aa . Tần số của các allele A, a lần lượt là bao nhiêu??", options: ["0.6 và 0.4", "0.4 và 0,6", "0.3 và 0.7", "0.7 và 0.3"], correctAnswer: "0.6 và 0.4" },
+            { id: 6, text: "Phát biểu nào sau đây là đúng khi giải thích về quy định ngăn cấm hôn nhân cận huyết dựa trên cơ sở di truyền quần thể?", options: ["Kiểu hôn nhân này làm tăng nguy cơ mắc bệnh do kiểu gene đồng hợp lặn về đột biến gây bệnh, từ đó giảm chất lượng di truyền của quần thể.", "Kiểu hôn nhân này làm tăng nguy cơ xuất hiện kiểu gene đồng hợp trội và dị hợp tử, từ đó giảm chất lượng di truyền của quần thể.", "Kiểu hôn nhân này làm giảm nguy cơ mắc bệnh do kiểu gene đồng hợp lặn về đột biến gây bệnh, từ đó tăng chất lượng di truyền của quần thể.", "Kiểu hôn nhân này làm tăng nguy cơ xuất hiện kiểu gene đồng hợp trội lặn, từ đó tăng chất lượng di truyền của quần thể."], correctAnswer: "Kiểu hôn nhân này làm tăng nguy cơ mắc bệnh do kiểu gene đồng hợp lặn về đột biến gây bệnh, từ đó giảm chất lượng di truyền của quần thể." },
+            { id: 7, text: "Trạng thái cân bằng di truyền của quần thể là trạng thái mà trong đó", options: ["tỉ lệ cá thể đực và cái được duy trì ổn định qua các thế hệ.", "số lượng cá thể được duy trì ổn định qua các thế hệ.", "tần số các allele và tần số các kiểu gene biến đổi qua các thế hệ.", "tần số các allele và tần số các kiểu gene được duy trì ổn định qua các thế hệ."], correctAnswer: "tần số các allele và tần số các kiểu gene được duy trì ổn định qua các thế hệ." },
+            { id: 8, text: "Một loài sinh vật ngẫu phối, xét một gene có hai allele nằm trên nhiễm sắc thể thường, allele A trội hoàn toàn so với allele a. Bốn quần thể của loài này đều đang ở trạng thái cân bằng di truyền và có tỉ lệ cá thể mang kiểu hình trội như sau: Quần thể 1 (96%), Quần thể 2 (64%), Quần thể 3 (75%), Quần thể 4 (84%). Theo lí thuyết, phát biểu nào sau đây sai ?", options: ["Quần thể 3 có thành phần kiểu gene là: 0,25AA; 0,5Aa ; 0,25aa.", "Trong 4 quần thể trên, quần thể IV có tần số kiểu gene Aa lớn nhất.", "Quần thể 1 có tần số kiểu gene AA là 0,64.", "Quần thể 2 có tần số kiểu gene Aa là 0,48."], correctAnswer: "Quần thể 2 có tần số kiểu gene Aa là 0,48." },
+            { id: 9, text: "Di truyền y học là ngành khoa học vận dụng những hiểu biết về Di truyền học người vào Y học", options: ["để giải thích, chẩn đoán các tật, bệnh di truyền.", "để điều trị trong 1 số trường hợp bệnh lí.", "chỉ để phòng ngừa, hạn chế các bệnh, tật di truyền.", "giúp cho việc giải thích, chẩn đoán, phòng ngừa, hạn chế các bệnh tật di truyền và điều trị trong 1 số trường hợp bệnh lí."], correctAnswer: "giúp cho việc giải thích, chẩn đoán, phòng ngừa, hạn chế các bệnh tật di truyền và điều trị trong 1 số trường hợp bệnh lí." },
+            { id: 10, text: "Chẩn đoán, cung cấp thông tin về khả năng mắc các loại bệnh di truyền ở đời con của các gia đình đã có bệnh này, từ đó cho lời khuyên trong việc kết hôn, sinh đẻ, đề phòng và hạn chế hậu quả xấu cho đời sau là nhiệm vụ của ngành:", options: ["Di truyền y học.", "Di truyền học tư vấn.", "Di truyền y học tư vấn.", "Di truyền học người."], correctAnswer: "Di truyền y học tư vấn." },
+            { id: 11, text: "Phenylketonuria (PKU) là một bệnh di truyền do thiếu enzyme chuyển hoá amino acid phenylalanine. Phả hệ gia đình cho thấy bệnh phenylketonuria (PKU) được quy định bởi", options: ["gene trội trên nhiễm sắc thể giới tính X.", "gene lặn trên nhiễm sắc thể thường.", "gene trội trên nhiễm sắc thể thường.", "gene lặn trên nhiễm sắc thể giới tính X."], correctAnswer: "gene lặn trên nhiễm sắc thể thường.", image: "https://placehold.co/600x250/dcfce7/14532d?text=S%C6%A1+%C4%91%E1%BB%93+ph%E1%BA%A3+h%E1%BB%87+b%E1%BB%87nh+PKU+(Thay+%E1%BA%A3nh+t%E1%BA%A1i+%C4%91%C3%A2y)" },
+            { id: 12, text: "Ở người, bệnh máu khó đông và bệnh mù màu đỏ - xanh lục do hai gene lặn (a, b) nằm trên nhiễm sắc thể X, không có allele tương ứng trên Y quy định. Một phụ nữ bị bệnh mù màu đỏ - xanh lục và không bị bệnh máu khó đông lấy chồng bị bệnh máu khó đông và không bị bệnh mù màu đỏ - xanh lục. Phát biểu nào sau đây là đúng về những đứa con của cặp vợ chồng trên?", options: ["Tất cả con trai của họ đều mắc bệnh mù màu đỏ - xanh lục.", "Tất cả con trai của họ đều mắc bệnh máu khó đông.", "Tất cả con gái của họ đều mắc bệnh mù màu đỏ - xanh lục.", "Tất cả con gái của họ đều mắc bệnh máu khó đông."], correctAnswer: "Tất cả con trai của họ đều mắc bệnh mù màu đỏ - xanh lục." },
+            { id: 13, text: "Phát biểu nào sau đây không đúng về ý nghĩa của việc nghiên cứu hóa thạch?", options: ["Dựa trên hóa thạch để xác định các mối quan hệ trong quần xã sinh vật.", "Dựa trên hóa thạch xác định được loài sinh vật hình thành, từng sống.", "Dựa trên hóa thạch để xác định tổ tiên chung.", "Giúp xác định sự tồn tại và nguyên nhân biến mất của sinh vật"], correctAnswer: "Dựa trên hóa thạch để xác định các mối quan hệ trong quần xã sinh vật." },
+            { id: 14, text: "Phát biểu nào sau đây sai về cơ quan tương đồng (cấu trúc tương đồng)?", options: ["Những cơ quan có cùng nguồn gốc trong quá trình phát triển phôi.", "Những cơ quan có ở loài tổ tiên chung gần.", "Phản ảnh tiến hóa phân hóa.", "Cơ quan phát triển không đầy đủ ở cơ thể trưởng thành."], correctAnswer: "Cơ quan phát triển không đầy đủ ở cơ thể trưởng thành." },
+            { id: 15, text: "Các loài có họ hàng càng gần gũi thì trình tự nucleotide của các gene và trình tự amino acid trong phân tử protein tương ứng của chúng như thế nào?", options: ["Càng giống nhau.", "Càng khác nhau.", "Càng xa nhau.", "Càng gần nhau."], correctAnswer: "Càng giống nhau." },
+            { id: 16, text: "Cặp cơ quan nào sau đây là cơ quan tương đồng?", options: ["Mang cá và mang tôm.", "Cánh chim và cánh côn trùng.", "Cánh dơi và tay người.", "Gai xương rồng và gai hoa hồng."], correctAnswer: "Cánh dơi và tay người." },
+            { id: 17, text: "Cơ quan nào không thể xem là cơ quan thoái hoá?", options: ["Vết xương chân ở rắn.", "Đuôi chuột túi.", "Xương cụt ở người.", "Cánh của chim cánh cụt"], correctAnswer: "Đuôi chuột túi." },
+            { id: 18, text: "Bằng chứng sinh học phân tử chứng minh mọi sinh vật trên Trái Đất có chung một nguồn gốc là:\n1. Mọi sinh vật đều sử dụng chung một loại mã di truyền.\n2. Đều sử dụng hơn 20 loại amino acid để cấu tạo nên prôtêin.\n3. Những loài có quan hệ họ hàng gần thì trình tự các amino acid và trình tự các nuclêôtit càng giống nhau.\n4. Mọi sinh vật đều được cấu tạo từ tế bào.\nPhương án đúng là:", options: ["1 và 2", "2 và 3", "1, 2 và 3", "1 , 2, 3 và 4"], correctAnswer: "1, 2 và 3" },
+            { id: 19, text: "Khi nói về các bằng chứng tiến hoá, phát biểu nào sau đây là đúng?", options: ["Các loài động vật có xương sống có các đặc điểm ở giai đoạn trưởng thành rất khác nhau thì không thể có các giai đoạn phát triển phôi giống nhau.", "Những cơ quan thực hiện các chức năng như nhau nhưng không được bắt nguồn từ một nguồn gốc được gọi là cơ quan tương đồng.", "Những cơ quan ở các loài khác nhau được bắt nguồn từ một cơ quan ở loài tổ tiên, mặc dù hiện tại các cơ quan này có thể thực hiện các chức năng rất khác nhau, được gọi là cơ quan tương tự.", "Cơ quan thoái hoá cũng là cơ quan tương đồng vì chúng được bắt nguồn từ một cơ quan ở một loài tổ tiên nhưng nay không còn chức năng hoặc chức năng bị tiêu giảm"], correctAnswer: "Cơ quan thoái hoá cũng là cơ quan tương đồng vì chúng được bắt nguồn từ một cơ quan ở một loài tổ tiên nhưng nay không còn chức năng hoặc chức năng bị tiêu giảm" },
+            { id: 20, text: "Để xác định mối quan hệ họ hàng giữa người và các loài thuộc bộ Linh trưởng (bộ Khỉ), người ta nghiên cứu mức độ giống nhau về ADN của các loài này so với ADN của người. Căn cứ vào kết quả, có thể xác định mối quan hệ họ hàng xa dần giữa người và các loài thuộc bộ Linh trưởng nói trên theo trật tự đúng là", options: ["Người - tinh tinh - khỉ Vervet - vượn Gibbon - khỉ Capuchin - khỉ Rhesut.", "Người - tinh tinh - vượn Gibbon - khỉ Rhesut - khỉ Vervet - khỉ Capuchin.", "Người - tinh tinh - khỉ Rhesut - vượn Gibbon - khỉ Capuchin - khỉ Vervet.", "Người - tinh tinh - vượn Gibbon - khỉ Vervet - khỉ Rhesut - khỉ Capuchin."], correctAnswer: "Người - tinh tinh - vượn Gibbon - khỉ Rhesut - khỉ Vervet - khỉ Capuchin." },
+            { id: 21, text: "Hình ảnh minh họa cho cấu trúc và hình thái của chi trước ở một số loài thú (Người, Báo, Cá voi, Dơi). Có bao nhiêu phát biểu sau đây đúng với hình bên?\nI. Đây là hình ảnh minh họa cơ quan tương tự.\nII. Điều kiện sống của các loài khác nhau nên cấu trúc đại thể của các cơ quan này là khác nhau.\nIII. Đây là ví dụ phản ánh hướng tiến hóa phân li của sinh vật.\nIV. Đây là bằng chứng trực tiếp phản ánh các loài: người, báo, cá voi, dơi có nguồn gốc chung.", options: ["1.", "2.", "3.", "4."], correctAnswer: "1.", image: "https://placehold.co/600x300/dcfce7/14532d?text=C%E1%BA%A5u+tr%C3%BAc+chi+tr%C6%B0%E1%BB%9Bc+c%E1%BB%A7a+Th%C3%BA+(Thay+%E1%BA%A3nh+t%E1%BA%A1i+%C4%91%C3%A2y)" },
+            { id: 22, text: "Có bao nhiêu nhận định sau đây đúng về hiện tượng lại tổ?\nI. Phản ảnh tiến hóa phân hóa\nII. Do hoạt động trở lại gene hoặc sự trong bộ máy di truyền → xuất hiện lại đặc điểm tổ tiện\nIII. Cơ quan phát triển không đầy đủ ở cơ thể trưởng thành\nIV. Cơ thể sinh vật xuất hiện lại một số đặc điểm chỉ có ở tổ tiên xa mà không có ở cơ thể bố mẹ hoặc tổ tiên gần.", options: ["1.", "2.", "3.", "4."], correctAnswer: "3." },
+            { id: 23, text: "Theo quan niệm Darwin, không có hai sinh vật nào hoàn toàn giống nhau, đó là biến dị cá thể và biến dị này được", options: ["thay đổi khi truyền lại cho thế hệ sau.", "biến đổi liên tục qua thế hệ sau.", "có thể biến đổi khi truyền lại cho thế hệ sau.", "di truyền lại cho thế hệ sau."], correctAnswer: "di truyền lại cho thế hệ sau." },
+            { id: 24, text: "Theo quan niệm Darwin, kết quả của đấu tranh sinh tồn là gì?", options: ["Làm giảm khả năng sống sót và sinh sản đối với các loài kém thích nghi với hoàn cảnh sống.", "Làm tăng khả năng sống sót và sinh sản đối với các loài kém thích nghi với hoàn cảnh sống.", "Làm đa dạng phong phú sinh giới hơn.", "Xuất hiện nhiều kiểu gene góp phần làm đa dạng phong phú sinh giới."], correctAnswer: "Làm giảm khả năng sống sót và sinh sản đối với các loài kém thích nghi với hoàn cảnh sống." },
+            { id: 25, text: "Ba hình mô tả sự hình thành các chủng của loài A kháng lại chất X; theo học thuyết tiến hóa của Darwin về chọn lọc tự nhiên và hình thành loài. Thứ tự các hình mô tả đúng quá trình này phải là", options: ["2  →  3  →  1.", "1  →  3  →  2.", "1  →  2  →  3.", "3  →  1  →  2."], correctAnswer: "3  →  1  →  2.", image: "https://placehold.co/600x200/dcfce7/14532d?text=S%E1%BB%B1+h%C3%ACnh+th%C3%A0nh+ch%E1%BB%A7ng+kh%C3%A1ng+X+(Thay+%E1%BA%A3nh+t%E1%BA%A1i+%C4%91%C3%A2y)" },
+            { id: 26, text: "Theo Darwin, các đặc điểm thích nghi trên cơ thể sinh vật là do:", options: ["Ngoại cảnh thay đổi chậm nên sinh vật có khả năng thích nghi kịp thời.", "Sinh vật vốn có khả năng thích nghi với sự biến đổi của ngoại cảnh.", "Những biến đổi đồng loạt tương ứng với điều kiện ngoại cảnh.", "Biến dị cá thể hay biến dị không xác định (đột biến)."], correctAnswer: "Biến dị cá thể hay biến dị không xác định (đột biến)." },
+            { id: 27, text: "Đóng góp quan trọng nhất của học thuyết Darwin là", options: ["giải thích được sự hình thành loài mới.", "đề xuất khái niệm biến dị cá thể nêu lên tính vô hướng của loại biến dị này.", "giải thích thành công sự hợp lí tương đối của các đặc điểm thích nghi.", "phát hiện vai trò của chọn lọc tự nhiên và chọn lọc nhân tạo."], correctAnswer: "phát hiện vai trò của chọn lọc tự nhiên và chọn lọc nhân tạo." },
+            { id: 28, text: "Có bao nhiêu phát biểu sau đây đúng với quan niệm Darwin?\nI. Biến dị thuận lợi và thích nghi với môi trường sống trở nên phổ biến hơn trong loài.\nII. Biến dị bất lợi và kém thích nghi với môi trường sống thì có lợi và tăng dần đi.\nIII. Chọn lọc tự nhiên đã làm phân li các tính trạng từ tính trạng gốc ban đầu.\nIV. Chọn lọc tự nhiên không chỉ làm cho sinh vật thích nghi được với môi trường sống mà còn làm xuất hiện các loài mới từ một tổ tiên chung", options: ["1.", "2.", "3.", "4."], correctAnswer: "2." },
+            { id: 29, text: "Có bao nhiêu phát biểu sau sai với quan niệm Darwin về chọn lọc nhân tạo?\nI. Loại bỏ những cá thể có các biến dị mong muốn thỏa mãn nhu cầu thị hiếu con người.\nII. Chọn ra những cá thể có các biến dị thỏa mãn nhu cầu thị hiếu → tạo giống mới.\nIII. Trong quá trình trồng trọt, chăn nuôi, con người đã tạo ra các giống cây trồng, vật nuôi từ giống gốc ban đầu.\nIV. Kết quả của quá trình chọn lọc nhân tạo là sự phân li tính trạng, hình thành nên các giống cây trồng, vật nuôi mang đặc điểm khác nhau từ một vài dạng tổ tiên hoang dại ban đầu.", options: ["1.", "2.", "3.", "4."], correctAnswer: "1." },
+            { id: 30, text: "Cho các nhân tố sau đây:\n1. Đột biến\n2. Dòng gene/ di nhập gen\n3. Phiêu bạt di truyền\n4. Yếu tố ngẫu nhiên.\n5. Chọn lọc tự nhiên.\n6. Giao phối ngẫu nhiên.\nCó bao nhiêu nhân tố sau đây thuộc nhân tố tiến hóa?", options: ["5.", "6.", "4.", "3."], correctAnswer: "4." },
+            { id: 31, text: "Do các trở ngại địa lí, từ một quần thể ban đầu được chia thành nhiều quần thể cách li với nhau. Nếu các nhân tố tiến hoá làm phân hoá vốn gen của các quần thể này đến mức làm xuất hiện các cơ chế cách li sinh sản thì loài mới sẽ hình thành. Đây là quá trình hình thành loài mới bằng con đường", options: ["cách li địa lí.", "cách li sinh thái.", "cách li tập tính.", "lai xa và đa bội hoá."], correctAnswer: "cách li địa lí." },
+            { id: 32, text: "Trong các cơ chế cách li sinh sản, cách li trước hợp tử thực chất là", options: ["ngăn cản sự thụ tinh tạo thành hợp tử.", "ngăn cản hợp tử phát triển thành con lai.", "ngăn cản con lai hình thành giao tử.", "ngăn cản hợp tử phát triển thành con lai hữu thụ."], correctAnswer: "ngăn cản sự thụ tinh tạo thành hợp tử." },
+            { id: 33, text: "Hình thành loài mới diễn ra như thế nào?", options: ["Bằng con đường lai xa và đa bội hoá diễn ra nhanh và gặp phổ biến ở thực vật.", "Khác khu vực địa lí (bằng con đường địa lí) diễn ra nhanh trong một thời gian ngắn.", "Ở động vật chủ yếu diễn ra bằng con đường lai xa và đa bội hoá.", "Bằng con đường lai xa và đa bội hoá diễn ra chậm và hiếm gặp trong tự nhiên."], correctAnswer: "Bằng con đường lai xa và đa bội hoá diễn ra nhanh và gặp phổ biến ở thực vật." },
+            { id: 34, text: "Cách li sinh sản là điều kiện cuối cùng để hình thành loài mới. Cách li sinh sản bao gồm có các dạng nào sau đây?", options: ["Cách li trước hợp tử và cách li sau hợp tử.", "Cách li địa lý và cách li sinh thái", "Cách li địa lý và cách li di truyền.", "Cách li di truyền và cách li sinh thái."], correctAnswer: "Cách li trước hợp tử và cách li sau hợp tử." },
+            { id: 35, text: "Theo quan niệm tiến hóa hiện đại, chọn lọc tự nhiên", options: ["phân hóa khả năng sống sót và khả năng sinh sản của các kiểu gen khác nhau trong quần thể.", "tác động trực tiếp lên kiểu gen mà không tác động lên kiểu hình của sinh vật.", "làm biến đổi tần số alen và thành phần kiểu gen của quần thể không theo một hướng xác định.", "làm xuất hiện các alen mới dẫn đến làm phong phú vốn gen của quần thể."], correctAnswer: "phân hóa khả năng sống sót và khả năng sinh sản của các kiểu gen khác nhau trong quần thể." },
+            { id: 36, text: "Phát biểu nào sau đây là đúng về phiêu bạt di truyền đối với quá trình tiến hoá của sinh vật?", options: ["Yếu tố ngẫu nhiên luôn làm tăng vốn gen của quần thể.", "Yếu tố ngẫu nhiên luôn làm tăng sự đa dạng di truyền của sinh vật.", "Yếu tố ngẫu nhiên làm thay đổi tần số alen không theo một hướng xác định.", "Yếu tố ngẫu nhiên luôn đào thải hết các alen trội và lặn có hại ra khỏi quần thể, chỉ giữ lại alen có lợi"], correctAnswer: "Yếu tố ngẫu nhiên làm thay đổi tần số alen không theo một hướng xác định." },
+            { id: 37, text: "Trong quá trình tiến hoá nhỏ, sự cách li có vai trò", options: ["Làm thay đổi tần số alen từ đó hình thành loài mới.", "Tăng cường sự khác nhau về kiểu gen giữa các loài, các họ.", "Xóa nhòa những khác biệt về vốn gen giữa hai quần thể đã phân li.", "Góp phần thúc đẩy sự phân hoá kiểu gen của quần thể gốc"], correctAnswer: "Góp phần thúc đẩy sự phân hoá kiểu gen của quần thể gốc" },
+            { id: 38, text: "Chọn lọc tự nhiên đào thải các đột biến có hại và tích luỹ các đột biến có lợi trong quần thể. Alen đột biến có hại sẽ bị chọn lọc tự nhiên đào thải", options: ["triệt để khỏi quần thể nếu đó là alen lặn.", "khỏi quần thể rất nhanh nếu đó là alen trội.", "không triệt để khỏi quần thể nếu đó là alen trội.", "khỏi quần thể rất chậm nếu đó là alen trội"], correctAnswer: "khỏi quần thể rất nhanh nếu đó là alen trội." },
+            { id: 39, text: "Loài bông của châu Âu có 2n = 26 nhiễm sắc thể đều có kích thước lớn, loài bông hoang dại ở Mĩ có 2n = 26 nhiễm sắc thể đều có kích thước nhỏ hơn. Loài bông trồng ở Mĩ được tạo ra bằng con đường lai xa và đa bội hóa giữa loài bông của châu Âu với loài bông hoang dại ở Mĩ. Loài bông trồng ở Mĩ có số lượng nhiễm sắc thể trong tế bào sinh dưỡng là", options: ["13 nhiễm sắc thể lớn và 26 nhiễm sắc thể nhỏ.", "13 nhiễm sắc thể lớn và 13 nhiễm sắc thể nhỏ.", "26 nhiễm sắc thể lớn và 13 nhiễm sắc thể nhỏ.", "26 nhiễm sắc thể lớn và 26 nhiễm sắc thể nhỏ."], correctAnswer: "26 nhiễm sắc thể lớn và 26 nhiễm sắc thể nhỏ." },
+            { id: 40, text: "Quá trình hình thành loài lúa mì ( T.aestivum ) được các nhà khoa học mô tả như sau: Loài lúa mì ( T.monococcum ) lai với loài cỏ dại ( T.speltoides ) đã tạo ra con lai. Con lai này được gấp đôi bộ nhiễm sắc thể tạo thành loài lúa mì hoang dại ( A.squarrosa ). Loài lúa mì hoang dại ( A.squarrosa ) lai với loài cỏ dại ( T.tauschii ) đã tạo ra con lai. Con lai này lại được gấp đôi bộ nhiễm sắc thể tạo thành loài lúa mì ( T.aestivum ). Loài lúa mì ( T.aestivum ) có bộ nhiễm sắc thể gồm", options: ["bốn bộ nhiễm sắc thể đơn bội của bốn loài khác nhau.", "bốn bộ nhiễm sắc thể lưỡng bội của bốn loài khác nhau.", "ba bộ nhiễm sắc thể đơn bội của ba loài khác nhau.", "ba bộ nhiễm sắc thể lưỡng bội của ba loài khác nhau."], correctAnswer: "ba bộ nhiễm sắc thể lưỡng bội của ba loài khác nhau." },
+            { id: 41, text: "Phát biểu nào sau đây nói về vai trò của sự cách li địa lí trong quá trình hình thành loài là đúng nhất?", options: ["Không có sự cách li địa lí thì không thể hình thành loài mới.", "Cách li địa lí có thể dẫn đến hình thành loài mới qua nhiều giai đoạn trung gian chuyển tiếp.", "Cách li địa lí luôn luôn dẫn đến cách li sinh sản.", "Môi trường địa lí khác nhau là nguyên nhân chính dẫn đến phân hoá thành phần kiểu gen của các quần thể cách li."], correctAnswer: "Cách li địa lí có thể dẫn đến hình thành loài mới qua nhiều giai đoạn trung gian chuyển tiếp." },
+            { id: 42, text: "Khi nói về quá trình hình thành loài mới, phát biểu nào sau đây sai ?", options: ["Hình thành loài mới có thể có sự tham gia của các yếu tố ngẫu nhiên.", "Theo lý thuyết, gây đột biến nhân tạo có thể tạo ra loài mới.", "Quá trình hình thành loài mới có thể xảy ra ở cùng khu vực hoặc khác khu vực.", "Lai xa kết hợp đa bội hóa có thể tạo ra loài mới mang mọi đặc điểm giống hệt mẹ."], correctAnswer: "Lai xa kết hợp đa bội hóa có thể tạo ra loài mới mang mọi đặc điểm giống hệt mẹ." },
+            { id: 43, text: "Các loài sâu ăn lá thường có màu xanh lục lẫn với màu xanh của lá, nhờ đó mà khó bị chim ăn sâu phát hiện và tiêu diệt. Theo sinh học hiện đại, đặc điểm thích nghi này được hình thành do", options: ["ảnh hưởng trực tiếp của thức ăn là lá cây có màu xanh làm biến đổi màu sắc cơ thể sâu.", "chọn lọc tự nhiên tích luỹ các đột biến màu xanh lục xuất hiện ngẫu nhiên trong quần thể sâu.", "chọn lọc tự nhiên tích luỹ các biến dị cá thể màu xanh lục qua nhiều thế hệ.", "khi chuyển sang ăn lá, sâu tự biến đổi màu cơ thể để thích nghi với môi trường."], correctAnswer: "chọn lọc tự nhiên tích luỹ các đột biến màu xanh lục xuất hiện ngẫu nhiên trong quần thể sâu." },
+            { id: 44, text: "Trên quần đảo Madero, ở một loài côn trùng cánh cứng, gene A quy định cánh dài trội không hoàn toàn so với gene a quy định không cánh, kiểu gene Aa quy định cánh ngắn. Một quần thể của loài này lúc mới sinh có thành phần kiểu gene là 0,25AA: 0,6Aa: 0,15aa, khi vừa mới trưởng thành, các cá thể có cánh dài không chịu được gió mạnh bị cuốn ra biển. Tính theo lý thuyết, thành phần kiểu gene của quần thể mới sinh ở thế hệ sau là", options: ["0,3025AA : 0,495Aa : 0,2025aa.", "0,16AA : 0,48Aa : 0,36aa.", "0,2AA : 0,4Aa : 0,4aa.", "0,64AA : 0,32Aa : 0,04aa."], correctAnswer: "0,16AA : 0,48Aa : 0,36aa." },
+            { id: 45, text: "Khi nói về giai đoạn tiến hóa hóa học, có bao nhiêu phát biểu sau đây đúng?\n(1) Trong giai đoạn tiến hóa hóa học, các chất vô cơ kết hợp với nhau hình thành nên các chất hữu cơ đơn giản rồi từ đó hình thành các chất hữu cơ phức tạp dưới tác động của các nguồn năng lượng tự nhiên (bức xạ nhiệt, tia tử ngoại,…).\n(2) Thực chất của tiến hóa hóa học là quá trình phức tạp hóa các hợp chất hữu cơ từ các chất vô cơ.\n(3) Quá trình hình thành các hợp chất vô cơ từ chất hữu cơ bằng con đường hóa học.\n(4) Năm 1953, Miller và Urey đã thí nghiệm chứng minh các chất hữu cơ đơn giản được tạo ra từ chất vô cơ trong một số điều kiện nhất định.", options: ["1.", "2.", "3.", "4."], correctAnswer: "3." },
+            { id: 46, text: "Phát biểu nào sau đây là không đúng khi nói về nguồn gốc sự sống?", options: ["Quá trình tiến hoá của sự sống trên Trái Đất có thể chia thành các giai đoạn: tiến hoá hoá học, tiến hoá tiền sinh học và tiến hoá sinh học.", "Tiến hoá hoá học là giai đoạn tiến hoá hình thành nên các hợp chất hữu cơ từ các chất vô cơ.", "Tiến hoá tiền sinh học là giai đoạn hình thành nên các tế bào sơ khai và sau đó là hình thành nên những tế bào sống đầu tiên.", "Tiến hoá sinh học là giai đoạn tổng hợp các chất hữu cơ từ các chất vô cơ theo phương thức sinh học."], correctAnswer: "Tiến hoá sinh học là giai đoạn tổng hợp các chất hữu cơ từ các chất vô cơ theo phương thức sinh học." },
+            { id: 47, text: "Trong điều kiện của Trái Đất hiện nay, nếu các đại phân tử hữu cơ được hình thành trong tự nhiên thì từ các chất này có thể tiến hóa hình thành nên các tế bào sơ khai được không? Vì sao?", options: ["Không, vì điều kiện của Trái Đất hiện nay không có đủ phân tử hữu cơ trong đại dương.", "Không, vì điều kiện của Trái Đất hiện nay chất hữu cơ sẽ bị phân hủy bởi ôxi tự do hoặc các vi sinh vật.", "Không, vì điều kiện của Trái Đất hiện nay không có đủ năng lượng để tổng hợp các chất hữu cơ.", "Không, vì điều kiện của Trái Đất hiện nay không có đủ các chất vô cơ như thời nguyên thủy."], correctAnswer: "Không, vì điều kiện của Trái Đất hiện nay chất hữu cơ sẽ bị phân hủy bởi ôxi tự do hoặc các vi sinh vật." },
+            { id: 48, text: "Khi nói về nguồn gốc của sự sống, các phát biểu sau đây là sai?\n(1) Sự sống được phát sinh qua các giai đoạn theo trình tự sau: Tiến hoá hoá học → Tiến hoá sinh học → Tiến hoá tiền sinh học.\n(2) Tiến hoá hoá học là giai đoạn hình thành nên những tế bào sống đầu tiên.\n(3) Tiến hoá tiền sinh học là giai đoạn hình thành nên các tế bào sơ khai (protobiont).\n(4) Tiến hoá sinh học được diễn ra cho đến ngày nay hình thành nên các loài sinh vật và không chịu tác động của các nhân tố tiến hoá.", options: ["3.", "2.", "1.", "4."], correctAnswer: "3." },
+            { id: 49, text: "Khi nói về khả năng của tế bào nguyên thủy, cho biết các phát biểu sau đây là đúng?\n(1) Tế bào có thể hấp thụ các chất dinh dưỡng từ môi trường và thải ra các chất thải.\n(2) Tế bào không có thể tăng kích thước và khối lượng.\n(3) Tế bào có khả năng tự nhân đôi để tạo ra các tế bào con.\n(4) Qua nhiều thế hệ, tế bào nguyên thủy có thể biến đổi để thích nghi với môi trường sống.", options: ["1.", "2.", "3.", "4."], correctAnswer: "3." },
+            { id: 50, text: "Hình dưới đây mô tả giai đoạn nào của quá trình phát sinh sự sống trên trái đất? Có bao nhiêu phát biểu sau đây đúng với hình trên?\nI. [1] là giai đoạn tiến hóa hóa học.\nII. [2] là giai đoạn hình thành tế bào đầu tiên (tế bào nhân sơ).\nIII. [3] là tiến hóa sinh học từ các chất vô cơ trong khí quyển nguyên thủy.\nIV. Các đại phân tử DNA, RNA được hình thành ở giai đoạn [2].", options: ["1.", "2.", "3.", "4."], correctAnswer: "2.", image: "https://placehold.co/800x250/dcfce7/14532d?text=C%C3%A1c+giai+%C4%91o%E1%BA%A1n+ph%C3%A1t+sinh+s%E1%BB%B1+s%E1%BB%91ng+(Thay+%E1%BA%A3nh+t%E1%BA%A1i+%C4%91%C3%A2y)" }
+        ];
+
+        // --- APP STATE ---
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let answeredQuestions = 0;
+        let isWaitingForNext = false;
+
+        // --- AUDIO SYSTEM (No external files needed) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                // Happy "Ting" sound
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1); // C6
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                // Sad "Buzz" sound
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // --- HELPER FUNCTIONS ---
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        // --- GAME LOGIC ---
+        function startGame() {
+            // Clone and shuffle questions
+            questions = shuffleArray([...masterQuestions]);
+            currentQuestionIndex = 0;
+            answeredQuestions = 0;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isWaitingForNext = false;
+            const q = questions[currentQuestionIndex];
+            
+            // Update UI
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('correct-count').innerText = answeredQuestions;
+            
+            // Progress bar
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Setup Question Container Animation
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('animate-fade-in');
+            void qContainer.offsetWidth; // trigger reflow
+            qContainer.classList.add('animate-fade-in');
+
+            // Set Text
+            document.getElementById('question-text').innerText = q.text;
+
+            // Set Image
+            const imgContainer = document.getElementById('image-container');
+            const imgEl = document.getElementById('question-image');
+            if (q.image) {
+                imgEl.src = q.image;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.classList.add('hidden');
+                imgEl.src = "";
+            }
+
+            // Set Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; // clear old options
+            
+            // Shuffle options for this question
+            const shuffledOptions = shuffleArray([...q.options]);
+
+            shuffledOptions.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white hover:border-bio-500 hover:bg-bio-50 transition-all font-medium text-gray-700 shadow-sm relative overflow-hidden group";
+                
+                const spanLetter = document.createElement('span');
+                spanLetter.className = "inline-block w-8 h-8 rounded-full bg-gray-100 text-gray-600 text-center leading-8 font-bold mr-3 group-hover:bg-bio-500 group-hover:text-white transition-colors";
+                spanLetter.innerText = String.fromCharCode(65 + index); // A, B, C, D
+                
+                const spanText = document.createElement('span');
+                spanText.innerText = optionText;
+
+                btn.appendChild(spanLetter);
+                btn.appendChild(spanText);
+
+                btn.onclick = () => handleAnswer(btn, optionText, q.correctAnswer, spanLetter);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(btn, selected, correct, spanLetter) {
+            if (isWaitingForNext || btn.disabled) return;
+
+            if (selected === correct) {
+                // CORRECT
+                playSound('correct');
+                isWaitingForNext = true;
+                answeredQuestions++;
+                
+                // Style correct button
+                btn.classList.remove('border-gray-200', 'hover:border-bio-500', 'hover:bg-bio-50', 'text-gray-700');
+                btn.classList.add('border-bio-500', 'bg-bio-100', 'text-bio-900', 'animate-pop');
+                spanLetter.classList.remove('bg-gray-100', 'text-gray-600', 'group-hover:bg-bio-500');
+                spanLetter.classList.add('bg-bio-500', 'text-white');
+
+                // Disable all buttons
+                const allBtns = document.getElementById('options-container').querySelectorAll('button');
+                allBtns.forEach(b => b.disabled = true);
+
+                // Move to next question after delay
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < questions.length) {
+                        renderQuestion();
+                    } else {
+                        endGame();
+                    }
+                }, 1200);
+
+            } else {
+                // WRONG
+                playSound('wrong');
+                
+                // Style wrong button
+                btn.classList.remove('border-gray-200', 'hover:border-bio-500', 'hover:bg-bio-50');
+                btn.classList.add('border-red-400', 'bg-red-50', 'text-red-800', 'animate-shake');
+                spanLetter.classList.remove('bg-gray-100', 'text-gray-600', 'group-hover:bg-bio-500');
+                spanLetter.classList.add('bg-red-500', 'text-white');
+                
+                btn.disabled = true; // Prevent clicking the same wrong answer twice
+                
+                // Remove shake class after animation so it doesn't get stuck
+                setTimeout(() => {
+                    btn.classList.remove('animate-shake');
+                }, 500);
+            }
+        }
+
+        function endGame() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('animate-pop');
+            shootConfetti();
+        }
+
+        // --- SIMPLE CONFETTI EFFECT ---
+        function shootConfetti() {
+            const colors = ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#a855f7'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                document.body.appendChild(confetti);
+
+                const left = Math.random() * 100 + 'vw';
+                const animDuration = Math.random() * 3 + 2 + 's';
+                const animDelay = Math.random() * 0.5 + 's';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                confetti.style.left = left;
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = color;
+                
+                // Randomly rotate
+                if (Math.random() > 0.5) {
+                     confetti.style.borderRadius = '50%';
+                }
+
+                confetti.animate([
+                    { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translate3d(${Math.random()*200 - 100}px, 100vh, 0) rotate(${Math.random()*720}deg)`, opacity: 0 }
+                ], {
+                    duration: Math.random() * 2000 + 3000,
+                    delay: Math.random() * 200,
+                    easing: 'cubic-bezier(.37,0,.63,1)',
+                    fill: 'forwards'
+                });
+
+                // Cleanup
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5500);
+            }
+        }
+    </script>
+</body>
+</html>
